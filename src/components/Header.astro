@@ -1,0 +1,232 @@
+---
+/**
+ * Header: logo, main navigation and the "Book a free chat" button.
+ *
+ * Phones: navigation sits behind a menu button. A tiny inline script
+ * (under 1 KB, the only JavaScript on most pages) opens and closes it.
+ * Without JavaScript the menu is simply always shown (see <noscript>).
+ * Desktop (60rem and wider): everything sits in one row, no script needed.
+ */
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import logo from '../assets/brand/nila-logo.png';
+import { booking, mainNav, site } from '../config/site';
+
+const path = Astro.url.pathname;
+/** Home matches exactly; other sections also match their child pages. */
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="site-header" data-site-header>
+  <div class="container site-header__bar">
+    <a href="/" class="site-header__logo">
+      <Image
+        src={logo}
+        alt={`${site.name} home`}
+        height={56}
+        densities={[1, 2]}
+        loading="eager"
+      />
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      aria-label="Open menu"
+      data-menu-toggle
+    >
+      <Icon name="menu" size={28} strokeWidth={2} class="menu-toggle__open" />
+      <Icon name="close" size={28} strokeWidth={2} class="menu-toggle__close" />
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        {
+          mainNav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <Button href={booking.href} variant="gold" icon="calendar" external={booking.external}>
+        Book a free chat
+      </Button>
+    </nav>
+  </div>
+
+  <noscript>
+    <style is:inline>
+      .site-header .site-nav { display: flex !important; }
+      .site-header .menu-toggle { display: none !important; }
+    </style>
+  </noscript>
+</header>
+
+<script is:inline>
+  // Mobile menu: toggle open/closed, close with Escape, reset when widening to desktop.
+  (() => {
+    const header = document.querySelector('[data-site-header]');
+    const toggle = header && header.querySelector('[data-menu-toggle]');
+    if (!toggle) return;
+
+    const setOpen = (open) => {
+      header.toggleAttribute('data-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+
+    toggle.addEventListener('click', () => setOpen(!header.hasAttribute('data-open')));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && header.hasAttribute('data-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    matchMedia('(min-width: 60rem)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  })();
+</script>
+
+<style>
+  .site-header {
+    border-bottom: var(--border-width) solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  .site-header__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+  }
+
+  .site-header__logo {
+    display: block;
+  }
+
+  .site-header__logo img {
+    height: 3rem;
+    width: auto;
+  }
+
+  /* ---------- Menu button (phones) ---------- */
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-target);
+    height: var(--tap-target);
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-navy);
+    cursor: pointer;
+  }
+
+  .menu-toggle :global(.menu-toggle__close) {
+    display: none;
+  }
+
+  .menu-toggle[aria-expanded='true'] :global(.menu-toggle__open) {
+    display: none;
+  }
+
+  .menu-toggle[aria-expanded='true'] :global(.menu-toggle__close) {
+    display: block;
+  }
+
+  /* ---------- Navigation: phone layout first ---------- */
+  .site-nav {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block: var(--space-3) var(--space-4);
+  }
+
+  .site-header[data-open] .site-nav {
+    display: flex;
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav__list a {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    padding-block: var(--space-2);
+    border-bottom: var(--border-width) solid var(--color-bg-alt);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .site-nav__list a:hover,
+  .site-nav__list a[aria-current='page'] {
+    color: var(--color-heading);
+  }
+
+  .site-nav__list a[aria-current='page'] {
+    border-left: 3px solid var(--color-accent);
+    padding-left: var(--space-3);
+  }
+
+  /* ---------- Desktop: one row, no menu button ---------- */
+  @media (min-width: 60rem) {
+    .site-header__bar {
+      flex-wrap: nowrap;
+      padding-block: var(--space-4);
+    }
+
+    .site-header__logo img {
+      height: 3.5rem;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .site-nav,
+    .site-header[data-open] .site-nav {
+      display: flex;
+      flex-basis: auto;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-7);
+      padding: 0;
+    }
+
+    .site-nav__list {
+      flex-direction: row;
+      gap: var(--space-6);
+    }
+
+    .site-nav__list a {
+      border-bottom: 2px solid transparent;
+      font-size: var(--text-sm);
+    }
+
+    .site-nav__list a[aria-current='page'] {
+      border-left: 0;
+      padding-left: 0;
+      border-bottom-color: var(--color-accent);
+    }
+  }
+</style>

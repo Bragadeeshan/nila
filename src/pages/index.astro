@@ -1,0 +1,202 @@
+---
+/**
+ * Homepage.
+ * Order: hero, services, how it works, a buying-guide band,
+ * testimonials (only when real reviews exist), questions, guides, lenders, call to action.
+ *
+ * Design intent (owner-approved 2026-11-24): personal rather than templated.
+ * Headings are left-aligned and in sentence case,
+ * copy is first person, and icons are kept to a minimum. The adviser's note
+ * lives on the About page (moved there 2026-11-24, owner request); the hero links to it.
+ *
+ * Backgrounds alternate light and mist automatically, so hiding the
+ * testimonials section never leaves two same-coloured sections touching.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import CtaBand from '../components/CtaBand.astro';
+import FaqList from '../components/FaqList.astro';
+import GuideCard from '../components/GuideCard.astro';
+import Hero from '../components/Hero.astro';
+import ImageSlot from '../components/ImageSlot.astro';
+import LenderStrip from '../components/LenderStrip.astro';
+import Section from '../components/Section.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import ServiceList from '../components/ServiceList.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import Timeline from '../components/Timeline.astro';
+import { steps } from '../config/content';
+import { booking } from '../config/site';
+
+const services = (await getCollection('services'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((s) => ({ title: s.data.title, summary: s.data.summary, href: `/services/${s.id}/` }));
+const testimonials = (await getCollection('testimonials')).map((t) => t.data);
+const faqs = (await getCollection('faqs'))
+  .filter((f) => f.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((f) => f.data);
+
+const guides = (await getCollection('guides'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3)
+  .map((g) => ({ title: g.data.title, summary: g.data.summary, category: g.data.category, href: `/resources/${g.id}/` }));
+
+// Alternate section backgrounds below the hero (hero is mist), skipping hidden sections.
+type Tone = 'light' | 'mist';
+const order = ['services', 'steps', 'buying', 'testimonials', 'faq', 'guides', 'lenders'].filter(
+  (name) => name !== 'testimonials' || testimonials.length > 0,
+);
+const tone = (name: string): Tone => (order.indexOf(name) % 2 === 0 ? 'light' : 'mist');
+---
+
+<BaseLayout
+  description="Personal mortgage advice from Auckland. Help with first homes, refinancing, investment and construction loans, explained in plain language. Book a free chat."
+>
+  <Hero />
+
+  <Section tone={tone('services')} labelledby="services-heading">
+    <div class="split">
+      <SectionHeader title="How I can help" id="services-heading">
+        <p>From your first home to your next investment, I'll help you find lending that suits where you are now and where you want to be.</p>
+        <p class="split__aside">
+          Not sure which applies to you? <a href={booking.href} {...booking.external ? { target: '_blank', rel: 'noopener' } : {}}>Book a free chat</a> and we'll work it out together.
+        </p>
+      </SectionHeader>
+      <ServiceList items={services} />
+    </div>
+  </Section>
+
+  <Section tone={tone('steps')} labelledby="steps-heading">
+    <SectionHeader title="What working together looks like" id="steps-heading" />
+    <Timeline steps={steps} />
+  </Section>
+
+  <Section tone={tone('buying')} labelledby="buying-heading">
+    <div class="image-band">
+      <ImageSlot
+        file="home/first-meeting.jpg"
+        alt="A couple going through paperwork with a professional at a desk, with coffee and a laptop"
+        suggestion="The adviser with clients at a kitchen table, looking through options together. Relaxed, natural light."
+        shape="landscape"
+        sizes="(min-width: 60rem) 50vw, 100vw"
+      />
+      <div class="image-band__text">
+        <SectionHeader title="New to buying a home?" id="buying-heading">
+          <p>From pre-approval to settlement day, buying a home has a lot of steps. I've written a plain-language guide to each one, including the costs people often forget.</p>
+        </SectionHeader>
+        <div class="image-band__actions">
+          <Button href="/resources/home-buying-process/" variant="outline" arrow>Read the step-by-step guide</Button>
+          <a href="/resources/mortgage-calculator/">Try the mortgage calculator</a>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  {
+    testimonials.length > 0 && (
+      <Section tone={tone('testimonials')} labelledby="reviews-heading">
+        <SectionHeader title="What clients say" id="reviews-heading" />
+        <div class="grid grid--wide-cards">
+          {testimonials.map((t) => <TestimonialCard quote={t.quote} name={t.name} location={t.location} />)}
+        </div>
+      </Section>
+    )
+  }
+
+  <Section tone={tone('faq')} labelledby="faq-heading">
+    <div class="split">
+      <SectionHeader title="Questions people often ask" id="faq-heading">
+        <p>Can't see your question here? Ask me directly. That's what the free chat is for.</p>
+        <div class="split__actions">
+          <Button href={booking.href} external={booking.external} size="sm">Book a free chat</Button>
+          <a href="/resources/faq/">See all questions</a>
+        </div>
+      </SectionHeader>
+      <FaqList items={faqs} />
+    </div>
+  </Section>
+
+  <Section tone={tone('guides')} labelledby="guides-heading">
+    <div class="heading-row">
+      <SectionHeader title="Guides and articles" id="guides-heading" />
+      <a href="/resources/" class="heading-row__link">All resources</a>
+    </div>
+    <div class="grid grid--wide-cards">
+      {guides.map((g) => <GuideCard {...g} />)}
+    </div>
+  </Section>
+
+  <Section tone={tone('lenders')} labelledby="lenders-heading">
+    <SectionHeader title="Lenders I work with" id="lenders-heading">
+      <p>I compare loans from a range of banks and non-bank lenders, so you're not limited to one bank's options.</p>
+    </SectionHeader>
+    <LenderStrip limit={8} />
+  </Section>
+
+  <CtaBand afterLight={tone('lenders') === 'light'} />
+</BaseLayout>
+
+<style>
+  /* Photo on one side, short text and a link on the other */
+  .image-band {
+    display: grid;
+    gap: var(--space-7);
+    align-items: center;
+  }
+
+  .image-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+  }
+
+  .image-band__text :global(.section-header) {
+    margin-bottom: var(--space-5);
+  }
+
+  @media (min-width: 60rem) {
+    .image-band {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+  }
+
+  .split__aside {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .split__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+  }
+
+  /* Heading on the left, "All resources" link on the right */
+  .heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .heading-row :global(.section-header) {
+    margin-bottom: var(--space-6);
+  }
+
+  .heading-row__link {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+  }
+</style>

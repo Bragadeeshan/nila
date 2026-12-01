@@ -1,0 +1,105 @@
+---
+/**
+ * CtaBand: the "Ready to take the next step?" call to action, shown just above the footer.
+ * A centred cream card on a white band, so it reads as a warm final invitation
+ * and stays clearly separate from the navy footer.
+ *
+ * The call button links to the phone number once a real one is set in
+ * src/config/site.ts; until then it goes to the contact page.
+ */
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import Watermark from './Watermark.astro';
+import mark from '../assets/brand/nila-mark.png';
+import { booking, isPlaceholder, site } from '../config/site';
+
+interface Props {
+  title?: string;
+  text?: string;
+  /** True when the section above is white: use a smaller top gap so the white space doesn't double up. */
+  afterLight?: boolean;
+}
+
+const {
+  title = 'Ready to talk it through?',
+  text = "Book a free, no-obligation chat. I'll explain your options in plain language, with no pressure.",
+  afterLight = true,
+} = Astro.props;
+
+const phone = site.contact.phone;
+const phoneReady = !isPlaceholder(phone);
+const callHref = phoneReady ? `tel:${phone.replace(/[^\d+]/g, '')}` : '/contact/';
+---
+
+<section class:list={['cta-band', { 'cta-band--after-light': afterLight }]} aria-labelledby="cta-heading">
+  <div class="container">
+    <div class="cta has-watermark">
+      <Watermark size={360} placement="top-right" />
+      <Image src={mark} alt="" width={64} densities={[1, 2]} loading="lazy" class="cta__mark" />
+      <h2 id="cta-heading">{title}</h2>
+      <p class="cta__text">{text}</p>
+      <div class="cta__actions">
+        <Button href={booking.href} external={booking.external} icon="calendar">Book a free chat</Button>
+        <Button href={callHref} variant="outline" icon="phone">Call {phone}</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    padding-block: var(--section-y);
+    background: var(--color-bg);
+  }
+
+  /* After a white section, that section already supplies the top spacing */
+  .cta-band--after-light {
+    padding-top: var(--space-6);
+  }
+
+  .cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--space-5) var(--space-7);
+    border-top: 3px solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-warm);
+    text-align: center;
+  }
+
+  .cta :global(.cta__mark) {
+    width: 4rem;
+    height: auto;
+    margin-bottom: var(--space-2);
+  }
+
+  .cta h2,
+  .cta__text {
+    text-wrap: balance;
+  }
+
+  .cta__text {
+    max-width: 38rem;
+    font-size: var(--text-md);
+  }
+
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+
+  /* Phones: full-width buttons, easier to tap */
+  @media (max-width: 40rem) {
+    .cta__actions {
+      flex-direction: column;
+      align-self: stretch;
+    }
+  }
+</style>

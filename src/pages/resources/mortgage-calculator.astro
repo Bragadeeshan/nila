@@ -1,0 +1,514 @@
+---
+/**
+ * Mortgage calculator: repayments, deposit (LVR) and a debt-to-income check.
+ * The page works without JavaScript (it explains the calculator needs it);
+ * a small script, loaded on this page only, does the sums as you type.
+ * Maths lives in src/scripts/mortgage.ts. Example rate and defaults live in
+ * src/config/site.ts (calculator).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import { booking, calculator } from '../../config/site';
+import { estimate } from '../../scripts/mortgage';
+
+const nz = (n: number) => n.toLocaleString('en-NZ');
+const money = new Intl.NumberFormat('en-NZ', { style: 'currency', currency: 'NZD', maximumFractionDigits: 0 });
+
+// Starting figures, worked out at build time with the same maths the page script uses.
+const start = estimate({
+  price: calculator.defaultPrice,
+  deposit: calculator.defaultDeposit,
+  ratePercent: calculator.exampleRate,
+  years: calculator.defaultTermYears,
+  frequency: 'fortnightly',
+});
+const startDeposit = Math.round((calculator.defaultDeposit / calculator.defaultPrice) * 1000) / 10;
+const checked = new Date(calculator.exampleRateChecked).toLocaleDateString('en-NZ', {
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<BaseLayout
+  title="Mortgage calculator"
+  description="Estimate your home loan repayments in New Zealand: weekly, fortnightly or monthly. See your deposit percentage and a debt-to-income check."
+>
+  <PageHeader title="Mortgage calculator" trail={[{ label: 'Resources', href: '/resources/' }]}>
+    <p>Get a quick estimate of your repayments, see what your deposit means, and check your borrowing against your income.</p>
+  </PageHeader>
+
+  <Section labelledby="page-title">
+    <noscript>
+      <p class="calc-noscript">
+        This calculator needs JavaScript turned on in your browser. Or <a href={booking.href}>book a free chat</a> and
+        I'll work through the numbers with you.
+      </p>
+    </noscript>
+
+    <div class="calc" data-calculator data-example-rate={calculator.exampleRate}>
+      <form class="calc__form" novalidate aria-label="Mortgage calculator">
+        <div class="calc__field">
+          <label for="price">Property price</label>
+          <div class="calc__input calc__input--money">
+            <input id="price" name="price" inputmode="numeric" autocomplete="off" value={nz(calculator.defaultPrice)} />
+          </div>
+        </div>
+
+        <div class="calc__field">
+          <label for="deposit">Deposit</label>
+          <div class="calc__input calc__input--money">
+            <input id="deposit" name="deposit" inputmode="numeric" autocomplete="off" value={nz(calculator.defaultDeposit)} aria-describedby="deposit-hint" />
+          </div>
+          <p class="calc__hint" id="deposit-hint" data-out="depositHint">{startDeposit}% of the price</p>
+        </div>
+
+        <div class="calc__field">
+          <label for="rate">Interest rate</label>
+          <div class="calc__input calc__input--percent">
+            <input id="rate" name="rate" inputmode="decimal" autocomplete="off" value={calculator.exampleRate.toFixed(2)} aria-describedby="rate-hint" />
+          </div>
+          <p class="calc__hint" id="rate-hint">Example only, enter your own. This example was set in {checked}; rates change often.</p>
+        </div>
+
+        <div class="calc__field">
+          <label for="term">Loan term</label>
+          <div class="calc__input calc__input--years">
+            <input id="term" name="term" type="number" inputmode="numeric" min="1" max="30" step="1" value={calculator.defaultTermYears} />
+          </div>
+        </div>
+
+        <fieldset class="calc__field calc__frequency">
+          <legend>Repayments</legend>
+          <div class="calc__segments">
+            <label><input type="radio" name="frequency" value="weekly" /><span>Weekly</span></label>
+            <label><input type="radio" name="frequency" value="fortnightly" checked /><span>Fortnightly</span></label>
+            <label><input type="radio" name="frequency" value="monthly" /><span>Monthly</span></label>
+          </div>
+        </fieldset>
+
+        <div class="calc__field">
+          <label for="income">Household income before tax <span class="calc__optional">(optional)</span></label>
+          <div class="calc__input calc__input--money">
+            <input id="income" name="income" inputmode="numeric" autocomplete="off" placeholder="e.g. 120,000" aria-describedby="income-hint" />
+          </div>
+          <p class="calc__hint" id="income-hint">Per year. Used for the debt-to-income check only.</p>
+        </div>
+      </form>
+
+      <section class="calc__results" aria-labelledby="results-heading">
+        <h2 id="results-heading" class="calc__results-title">Your estimate</h2>
+
+        <p class="calc__error" data-out="error" hidden></p>
+
+        <div class="calc__headline">
+          <p class="calc__payment"><span data-out="payment">{money.format(start.payment)}</span></p>
+          <p class="calc__per">per <span data-out="period">fortnight</span></p>
+        </div>
+
+        <dl class="calc__figures">
+          <div><dt>Loan amount</dt><dd data-out="loan">{money.format(start.loan)}</dd></div>
+          <div><dt>Total interest</dt><dd data-out="interest">{money.format(start.totalInterest)}</dd></div>
+          <div><dt>Total repaid</dt><dd data-out="total">{money.format(start.totalRepaid)}</dd></div>
+        </dl>
+
+        <div class="calc__bar" aria-hidden="true">
+          <span class="calc__bar-loan" data-out="barLoan" style={`width: ${(start.loan / start.totalRepaid) * 100}%`}></span>
+        </div>
+        <p class="calc__legend" aria-hidden="true">
+          <span class="calc__key calc__key--loan"></span> Loan
+          <span class="calc__key calc__key--interest"></span> Interest
+        </p>
+
+        <div class="calc__check">
+          <h3>Your deposit</h3>
+          <p data-out="lvrNote">A 20% deposit or more gives you the widest choice of lenders.</p>
+        </div>
+
+        <div class="calc__check" data-out="dtiBlock" hidden>
+          <h3>Debt-to-income</h3>
+          <p data-out="dtiNote"></p>
+        </div>
+
+        <p class="visually-hidden" aria-live="polite" data-out="summary"></p>
+      </section>
+    </div>
+
+    <div class="calc-notes">
+      <p>
+        <strong>Estimates only, not financial advice.</strong> These figures are for a standard principal-and-interest
+        loan at one interest rate for the whole term. They don't include fees, and your lender's calculation may differ
+        slightly. Rates change, and the right loan depends on your whole situation.
+      </p>
+      <p>Read more: <a href="/resources/lending-rules/">deposit and lending rules</a>, <a href="/resources/fixed-vs-floating/">fixed vs floating</a> and <a href="/resources/loan-structures/">loan structures</a>.</p>
+      <Button href={booking.href} external={booking.external} icon="calendar">Talk through your numbers</Button>
+    </div>
+  </Section>
+
+  <CtaBand />
+</BaseLayout>
+
+<script>
+  import { estimate, type Frequency } from '../../scripts/mortgage';
+
+  const root = document.querySelector<HTMLElement>('[data-calculator]');
+  if (root) {
+    const form = root.querySelector('form')!;
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`)!;
+    const money = new Intl.NumberFormat('en-NZ', { style: 'currency', currency: 'NZD', maximumFractionDigits: 0 });
+    const periodName: Record<Frequency, string> = { weekly: 'week', fortnightly: 'fortnight', monthly: 'month' };
+
+    /** Read a number from a field, ignoring $ signs, commas and spaces. */
+    const read = (name: string) => {
+      const field = form.elements.namedItem(name) as HTMLInputElement | null;
+      const value = parseFloat((field?.value ?? '').replace(/[^\d.]/g, ''));
+      return Number.isFinite(value) ? value : 0;
+    };
+
+    let announceTimer: number | undefined;
+
+    const update = () => {
+      const price = read('price');
+      const deposit = read('deposit');
+      const ratePercent = Math.min(read('rate'), 30);
+      const years = Math.min(Math.max(Math.round(read('term')), 1), 30);
+      const income = read('income');
+      const frequency = ((form.elements.namedItem('frequency') as RadioNodeList).value || 'fortnightly') as Frequency;
+
+      const error = out('error');
+      if (price <= 0 || deposit >= price) {
+        error.textContent = price <= 0 ? 'Enter a property price.' : 'Your deposit is the same as or more than the price, so there is no loan to calculate.';
+        error.hidden = false;
+        return;
+      }
+      error.hidden = true;
+
+      const e = estimate({ price, deposit, ratePercent, years, frequency, income });
+
+      out('payment').textContent = money.format(e.payment);
+      out('period').textContent = periodName[frequency];
+      out('loan').textContent = money.format(e.loan);
+      out('interest').textContent = money.format(e.totalInterest);
+      out('total').textContent = money.format(e.totalRepaid);
+      out('barLoan').style.width = `${e.totalRepaid > 0 ? (e.loan / e.totalRepaid) * 100 : 100}%`;
+
+      const depositPercent = 100 - e.lvr;
+      out('depositHint').textContent = `${Math.round(depositPercent * 10) / 10}% of the price`;
+      out('lvrNote').textContent =
+        depositPercent >= 20
+          ? `Your deposit is ${depositPercent.toFixed(1)}% of the price. A 20% deposit or more gives you the widest choice of lenders.`
+          : `Your deposit is ${depositPercent.toFixed(1)}% of the price. Lending with less than 20% is possible, but banks limit how much of it they do and criteria are tighter. A Kāinga Ora First Home Loan may be an option for eligible first home buyers.`;
+
+      const dtiBlock = out('dtiBlock');
+      if (e.dti !== null) {
+        dtiBlock.hidden = false;
+        out('dtiNote').textContent =
+          e.dti > 6
+            ? `This loan is about ${e.dti.toFixed(1)} times your income. Above 6 times counts as high debt-to-income for a home you live in, so banks can do only a limited amount of this lending. This check doesn't include other debts.`
+            : `This loan is about ${e.dti.toFixed(1)} times your income, within the 6 times guide for a home you live in. This check doesn't include other debts, and lenders also look at your living costs.`;
+      } else {
+        dtiBlock.hidden = true;
+      }
+
+      // Announce the main result to screen readers once typing pauses.
+      window.clearTimeout(announceTimer);
+      announceTimer = window.setTimeout(() => {
+        out('summary').textContent = `Estimated repayment ${money.format(e.payment)} per ${periodName[frequency]}, on a loan of ${money.format(e.loan)}.`;
+      }, 600);
+    };
+
+    // Tidy money fields into 750,000 style when the visitor leaves them.
+    form.querySelectorAll<HTMLInputElement>('.calc__input--money input').forEach((field) => {
+      field.addEventListener('blur', () => {
+        const value = read(field.name);
+        field.value = value > 0 ? Math.round(value).toLocaleString('en-NZ') : '';
+      });
+    });
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    update();
+  }
+</script>
+
+<style>
+  .calc-noscript {
+    margin-bottom: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    border-left: 4px solid var(--color-gold-deep);
+    background: var(--color-bg-warm);
+  }
+
+  .calc {
+    display: grid;
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  /* ---------- Form ---------- */
+  .calc__form {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .calc__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .calc__field label,
+  .calc__field legend {
+    padding: 0;
+    font-weight: var(--weight-semibold);
+    color: var(--color-heading);
+  }
+
+  .calc__optional {
+    font-weight: var(--weight-regular);
+    color: var(--color-slate);
+  }
+
+  .calc__input {
+    position: relative;
+  }
+
+  .calc__input input {
+    width: 100%;
+    min-height: var(--tap-target);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-slate);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--text-md);
+  }
+
+  .calc__input input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  /* Units shown inside the field: $ before, % or years after */
+  .calc__input--money input {
+    padding-left: var(--space-6);
+  }
+
+  .calc__input--money::before,
+  .calc__input--percent::after,
+  .calc__input--years::after {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-slate);
+    pointer-events: none;
+  }
+
+  .calc__input--money::before {
+    content: '$';
+    left: var(--space-4);
+  }
+
+  .calc__input--percent::after {
+    content: '%';
+    right: var(--space-4);
+  }
+
+  .calc__input--years::after {
+    content: 'years';
+    right: var(--space-6);
+  }
+
+  .calc__hint {
+    font-size: var(--text-sm);
+    color: var(--color-slate);
+  }
+
+  .calc__segments {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: var(--border-width) solid var(--color-slate);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .calc__segments label {
+    position: relative;
+    font-weight: var(--weight-semibold);
+  }
+
+  .calc__segments input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .calc__segments span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tap-target);
+    padding: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-heading);
+    cursor: pointer;
+  }
+
+  .calc__segments label + label span {
+    border-left: var(--border-width) solid var(--color-slate);
+  }
+
+  .calc__segments input:checked + span {
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .calc__segments input:focus-visible + span {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+
+  /* ---------- Results ---------- */
+  .calc__results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    border-top: 3px solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-warm);
+  }
+
+  .calc__results-title {
+    font-size: var(--text-lg);
+  }
+
+  .calc__error {
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--color-gold-deep);
+    background: var(--color-bg);
+    font-size: var(--text-sm);
+    color: var(--color-heading);
+  }
+
+  .calc__payment {
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    line-height: 1;
+    color: var(--color-heading);
+  }
+
+  .calc__per {
+    margin-top: var(--space-2);
+    color: var(--color-slate);
+  }
+
+  .calc__figures {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .calc__figures div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .calc__figures dt {
+    font-size: var(--text-sm);
+  }
+
+  .calc__figures dd {
+    margin: 0;
+    font-weight: var(--weight-bold);
+    color: var(--color-heading);
+  }
+
+  .calc__bar {
+    height: 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-gold);
+    overflow: hidden;
+  }
+
+  .calc__bar-loan {
+    display: block;
+    height: 100%;
+    background: var(--color-navy);
+    transition: width var(--duration) var(--easing);
+  }
+
+  .calc__legend {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: calc(-1 * var(--space-3));
+    font-size: var(--text-xs);
+  }
+
+  .calc__key {
+    display: inline-block;
+    width: var(--space-3);
+    height: var(--space-3);
+    border-radius: 50%;
+  }
+
+  .calc__key--loan {
+    background: var(--color-navy);
+  }
+
+  .calc__key--interest {
+    margin-left: var(--space-3);
+    background: var(--color-gold);
+  }
+
+  .calc__check h3 {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-base);
+  }
+
+  .calc__check p {
+    font-size: var(--text-sm);
+  }
+
+  .calc-notes {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    max-width: 44rem;
+    margin-top: var(--space-7);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 40rem) {
+    .calc__form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .calc__frequency,
+    .calc__form > .calc__field:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .calc {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+
+    .calc__results {
+      position: sticky;
+      top: var(--space-6);
+    }
+  }
+</style>

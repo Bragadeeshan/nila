@@ -1,0 +1,94 @@
+---
+/**
+ * ServiceList: services as a clean index (name, one line, arrow) instead of
+ * a grid of icon cards. Each row is one link. Stacks on phones.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  items: { title: string; summary: string; href: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="service-list">
+  {
+    items.map((item) => (
+      <li>
+        <a href={item.href}>
+          <span class="service-list__title">{item.title}</span>
+          <span class="service-list__summary">{item.summary}</span>
+          <Icon name="arrow-right" size={20} strokeWidth={2} class="service-list__arrow" />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .service-list {
+    padding: 0;
+    list-style: none;
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  li {
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-1) var(--space-4);
+    align-items: center;
+    padding: var(--space-5) var(--space-1);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .service-list__title {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    color: var(--color-heading);
+  }
+
+  .service-list__summary {
+    grid-column: 1;
+    font-size: var(--text-sm);
+  }
+
+  a :global(.service-list__arrow) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--color-accent-text);
+    transition: transform var(--duration) var(--easing);
+  }
+
+  a:hover .service-list__title {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 0.25em;
+  }
+
+  a:hover :global(.service-list__arrow) {
+    transform: translateX(4px);
+  }
+
+  /* Wider screens: name and summary side by side */
+  @media (min-width: 40rem) {
+    a {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+    }
+
+    .service-list__summary {
+      grid-column: 2;
+    }
+
+    a :global(.service-list__arrow) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+</style>

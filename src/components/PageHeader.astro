@@ -1,0 +1,76 @@
+---
+/**
+ * PageHeader: the top of every inner page.
+ * Breadcrumb trail, the page's single <h1>, and a short intro in the slot.
+ * No photo, so inner pages stay light and fast.
+ */
+import Watermark from './Watermark.astro';
+
+interface Crumb {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  /** Pages between Home and this page, e.g. [{ label: 'Services', href: '/services/' }]. */
+  trail?: Crumb[];
+}
+
+const { title, trail = [] } = Astro.props;
+---
+
+<section class="page-header has-watermark" aria-labelledby="page-title">
+  <Watermark size={380} placement="right" />
+  <div class="container">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="/">Home</a></li>
+        {trail.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+        <li aria-current="page">{title}</li>
+      </ol>
+    </nav>
+    <h1 id="page-title">{title}</h1>
+    {Astro.slots.has('default') && <div class="page-header__intro"><slot /></div>}
+  </div>
+</section>
+
+<style>
+  .page-header {
+    padding-block: var(--space-7) var(--space-8);
+    background: var(--color-bg-alt);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-slate);
+  }
+
+  .breadcrumb li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--color-border);
+  }
+
+  .breadcrumb a {
+    color: var(--color-slate);
+  }
+
+  h1 {
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+
+  .page-header__intro {
+    max-width: 40rem;
+    margin-top: var(--space-4);
+    font-size: var(--text-md);
+  }
+</style>

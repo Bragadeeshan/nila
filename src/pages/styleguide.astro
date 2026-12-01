@@ -1,0 +1,215 @@
+---
+/**
+ * Style guide (internal, hidden from search engines).
+ * Shows every building block with sample content so the owner and client
+ * can review the design system in a real browser. Not linked from the site.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdviserCard from '../components/AdviserCard.astro';
+import Button from '../components/Button.astro';
+import CtaBand from '../components/CtaBand.astro';
+import FaqList from '../components/FaqList.astro';
+import GuideCard from '../components/GuideCard.astro';
+import Icon from '../components/Icon.astro';
+import LenderStrip from '../components/LenderStrip.astro';
+import Section from '../components/Section.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import ServiceList from '../components/ServiceList.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import Timeline from '../components/Timeline.astro';
+import { iconNames } from '../config/icons';
+
+const services = (await getCollection('services'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((s) => ({ title: s.data.title, summary: s.data.summary, href: `/services/${s.id}/` }));
+const faqs = (await getCollection('faqs'))
+  .filter((f) => f.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((f) => f.data);
+
+const swatches = [
+  { token: '--color-navy', name: 'Deep Navy', use: 'Headings, primary buttons, footer' },
+  { token: '--color-slate', name: 'Nila Slate', use: 'Logo, icons, links, numbers' },
+  { token: '--color-gold', name: 'Mellow Gold', use: 'Thin lines, markers, stars (never text on white)' },
+  { token: '--color-gold-deep', name: 'Gold Deep', use: 'Small gold text on white or mist' },
+  { token: '--color-charcoal', name: 'Charcoal', use: 'Body text' },
+  { token: '--color-silver', name: 'Soft Silver', use: 'Borders, text on navy' },
+  { token: '--color-mist', name: 'Light Mist', use: 'Alternate section background' },
+  { token: '--color-cream', name: 'Soft Cream', use: 'Call-to-action card only' },
+  { token: '--color-white', name: 'White', use: 'Main background' },
+];
+---
+
+<BaseLayout title="Style guide" noindex>
+  <Section tone="mist" labelledby="sg-title">
+    <SectionHeader title="Nila design system" id="sg-title" level="h1" eyebrow="Internal">
+      <p>Every building block of the site, with sample content. Not linked from the website and hidden from search engines.</p>
+    </SectionHeader>
+  </Section>
+
+  <Section labelledby="sg-colour">
+    <SectionHeader title="Colour" id="sg-colour" />
+    <ul class="swatches">
+      {swatches.map((s) => (
+        <li>
+          <span class="swatch" style={`background: var(${s.token})`}></span>
+          <strong>{s.name}</strong>
+          <code>{s.token}</code>
+          <span>{s.use}</span>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section tone="mist" labelledby="sg-type">
+    <SectionHeader title="Typography" id="sg-type" />
+    <div class="type-samples">
+      <p class="sample-h1">Guiding You Home</p>
+      <h2>How I can help</h2>
+      <h3>Card and step title</h3>
+      <p class="sample-lead">Lead paragraph: plain language, first person, no slogans.</p>
+      <p>Body text uses the device's own system font, so it costs nothing to download. Headings use Libre Caslon Text, self-hosted.</p>
+    </div>
+  </Section>
+
+  <Section labelledby="sg-buttons">
+    <SectionHeader title="Buttons" id="sg-buttons" />
+    <div class="row">
+      <Button href="#" arrow>Book a free chat</Button>
+      <Button href="#" variant="gold" icon="calendar">Book a free chat</Button>
+      <Button href="#" variant="outline">How I can help</Button>
+      <Button href="#" size="sm">Small</Button>
+    </div>
+  </Section>
+
+  <Section tone="mist" labelledby="sg-icons">
+    <SectionHeader title="Icons (used sparingly)" id="sg-icons" />
+    <ul class="icons">
+      {iconNames.map((name) => (
+        <li><Icon name={name} size={32} /><code>{name}</code></li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section labelledby="adviser-heading">
+    <AdviserCard />
+  </Section>
+
+  <Section tone="mist" labelledby="sg-services">
+    <div class="split">
+      <SectionHeader title="Service list" id="sg-services">
+        <p>Split layout: heading and intro on the left, content on the right.</p>
+      </SectionHeader>
+      <ServiceList items={services} />
+    </div>
+  </Section>
+
+  <Section labelledby="sg-steps">
+    <SectionHeader title="Timeline" id="sg-steps" />
+    <Timeline
+      steps={[
+        { title: 'A free first chat', text: 'Sample step text.' },
+        { title: 'Getting the full picture', text: 'Sample step text.' },
+        { title: 'Comparing lenders for you', text: 'Sample step text.' },
+        { title: 'Through to settlement, and after', text: 'Sample step text.' },
+      ]}
+    />
+  </Section>
+
+  <Section tone="mist" labelledby="sg-testimonial">
+    <SectionHeader title="Testimonial card" id="sg-testimonial">
+      <p>Layout example only, not a real review. On the live site this section stays hidden until genuine reviews are added with permission.</p>
+    </SectionHeader>
+    <div class="grid grid--wide-cards">
+      <TestimonialCard quote="[Example layout: a genuine client review will go here, in the client's own words.]" name="[Client name]" location="[Suburb]" />
+    </div>
+  </Section>
+
+  <Section labelledby="sg-faq">
+    <div class="split">
+      <SectionHeader title="Questions" id="sg-faq" />
+      <FaqList items={faqs} />
+    </div>
+  </Section>
+
+  <Section tone="mist" labelledby="sg-guides">
+    <SectionHeader title="Guide cards" id="sg-guides" />
+    <div class="grid grid--wide-cards">
+      <GuideCard title="Fixed vs floating: which suits you?" summary="Sample summary line." category="Rates" href="#" />
+      <GuideCard title="Using KiwiSaver for your first home" summary="Sample summary line." category="First home buyers" href="#" />
+      <GuideCard title="Deposit and lending rules, explained" summary="Sample summary line." category="Lending rules" href="#" />
+    </div>
+  </Section>
+
+  <Section labelledby="sg-lenders">
+    <SectionHeader title="Lender strip" id="sg-lenders" />
+    <LenderStrip />
+  </Section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatches li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .swatch {
+    height: 5rem;
+    margin-bottom: var(--space-2);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .type-samples {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .sample-h1 {
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+    color: var(--color-heading);
+  }
+
+  .sample-lead {
+    font-size: var(--text-md);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .icons li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-icon);
+    font-size: var(--text-xs);
+  }
+</style>

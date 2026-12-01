@@ -1,0 +1,107 @@
+---
+/**
+ * Button: a link styled as a button (every button on this site navigates).
+ * Variants (see DESIGN.md section 7):
+ *   primary  navy background, white text
+ *   gold     gold background, navy text (never white text on gold)
+ *   outline  white background, navy text, gold border
+ * External links open in a new tab and say so to screen readers.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from '../config/icons';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'gold' | 'outline';
+  size?: 'md' | 'sm';
+  /** Icon shown before the label. */
+  icon?: IconName;
+  /** Show an arrow after the label. */
+  arrow?: boolean;
+  external?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  arrow = false,
+  external = false,
+  class: className,
+} = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
+  {...external ? { target: '_blank', rel: 'noopener' } : {}}
+>
+  {icon && <Icon name={icon} size={18} strokeWidth={2.2} />}
+  <span><slot /></span>
+  {arrow && <Icon name="arrow-right" size={18} strokeWidth={2.2} />}
+  {external && <span class="visually-hidden"> (opens in a new tab)</span>}
+</a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: var(--tap-target);
+    padding: var(--space-3) var(--space-5);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color var(--duration) var(--easing),
+      color var(--duration) var(--easing),
+      border-color var(--duration) var(--easing);
+  }
+
+  .btn--md {
+    padding: var(--space-3) var(--space-6);
+  }
+
+  .btn--sm {
+    padding: var(--space-2) var(--space-5);
+  }
+
+  .btn--primary {
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .btn--primary:hover {
+    background: var(--color-slate);
+    color: var(--color-white);
+  }
+
+  .btn--gold {
+    background: var(--color-gold);
+    color: var(--color-navy);
+  }
+
+  .btn--gold:hover {
+    background: var(--color-white);
+    border-color: var(--color-gold);
+    color: var(--color-navy);
+  }
+
+  .btn--outline {
+    background: var(--color-white);
+    border-color: var(--color-gold);
+    color: var(--color-navy);
+  }
+
+  .btn--outline:hover {
+    background: var(--color-mist);
+    color: var(--color-navy);
+  }
+</style>

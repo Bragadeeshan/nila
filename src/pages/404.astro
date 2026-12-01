@@ -1,0 +1,37 @@
+---
+/** Page not found. Hidden from search engines. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import ServiceList from '../components/ServiceList.astro';
+import { mainNav } from '../config/site';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <Section tone="mist" labelledby="nf-title">
+    <div class="not-found">
+      <p class="not-found__code">404</p>
+      <h1 id="nf-title">Sorry, that page isn't here</h1>
+      <p>It may have moved, or the link may be out of date. These pages should help you find your way.</p>
+      <ServiceList items={mainNav.map((item) => ({ title: item.label, summary: '', href: item.href }))} />
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: 40rem;
+  }
+
+  .not-found__code {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    color: var(--color-slate);
+  }
+
+  .not-found :global(.service-list) {
+    margin-top: var(--space-4);
+  }
+</style>

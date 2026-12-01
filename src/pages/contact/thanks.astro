@@ -1,0 +1,29 @@
+---
+/** Shown after the contact form is sent. Hidden from search engines. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import { booking } from '../../config/site';
+---
+
+<BaseLayout title="Message sent" noindex>
+  <PageHeader title="Thanks, your message is on its way" trail={[{ label: 'Contact', href: '/contact/' }]}>
+    <p>I'll be in touch soon. If it's urgent, booking a free chat is the quickest way to talk.</p>
+  </PageHeader>
+
+  <Section labelledby="page-title">
+    <div class="thanks-actions">
+      <Button href={booking.href} external={booking.external} icon="calendar">Book a free chat</Button>
+      <Button href="/resources/" variant="outline">Read the guides</Button>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .thanks-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+</style>

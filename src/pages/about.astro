@@ -1,0 +1,111 @@
+---
+/** About Nila: the adviser's note (moved here from the homepage), how they work, credentials, and lenders. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdviserCard from '../components/AdviserCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import ImageSlot from '../components/ImageSlot.astro';
+import LenderStrip from '../components/LenderStrip.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { site } from '../config/site';
+
+const credentials = [
+  { label: 'Financial Service Providers Register (FSPR)', value: site.compliance.fspNumber },
+  { label: 'Financial advice provider licence', value: '[Licence holder and licence number]' },
+  { label: 'Qualification', value: '[Qualification]' },
+  { label: 'Dispute resolution scheme', value: site.compliance.disputeScheme },
+];
+---
+
+<BaseLayout
+  title="About Nila"
+  description="Meet the adviser behind Nila Financial Services, an Auckland mortgage advisory helping Kiwis across New Zealand find their way home."
+>
+  <PageHeader title="About Nila">
+    <p>A small, personal mortgage advisory based in Auckland, helping Kiwis across New Zealand.</p>
+  </PageHeader>
+
+  <Section labelledby="adviser-heading">
+    <AdviserCard />
+  </Section>
+
+  <Section tone="mist" labelledby="approach-heading">
+    <div class="split">
+      <div>
+        <SectionHeader title="How I work" id="approach-heading" />
+        <ImageSlot
+          file="about/working-together.jpg"
+          alt="A smiling couple shaking hands with a professional outside a new home"
+          suggestion="The adviser explaining options to a client, at a desk or kitchen table. Warm, natural light."
+          shape="portrait"
+          sizes="(min-width: 60rem) 40vw, 100vw"
+        />
+      </div>
+      <div class="prose">
+        <p><strong>Plain language, always.</strong> Home loans come with a lot of jargon. I explain your options in everyday words, and I'm happy to go over anything twice.</p>
+        <p><strong>Advice that fits you.</strong> Before recommending anything, I take the time to understand your income, your plans and what matters to you. The right loan for your neighbour isn't necessarily the right loan for you.</p>
+        <p><strong>Comparing lenders for you.</strong> I compare options across the lenders I work with and explain the trade-offs, so you can make a decision you understand.</p>
+        <p><strong>Honest about what's realistic.</strong> If something isn't likely to work, I'll tell you, and help you plan for what could.</p>
+        <p><strong>With you to settlement and beyond.</strong> I work alongside your lawyer through to settlement, keep you updated along the way, and I'm here when your fixed term comes up for review.</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section labelledby="credentials-heading">
+    <div class="split">
+      <SectionHeader title="Credentials and registration" id="credentials-heading">
+        <p>You can check any financial adviser's registration on the Financial Service Providers Register.</p>
+      </SectionHeader>
+      <dl class="credentials">
+        {
+          credentials.map((c) => (
+            <div>
+              <dt>{c.label}</dt>
+              <dd>{c.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </Section>
+
+  <Section tone="mist" labelledby="lenders-heading" id="lenders">
+    <SectionHeader title="Lenders I work with" id="lenders-heading">
+      <p>I compare loans from a range of banks and non-bank lenders, so you're not limited to one bank's options.</p>
+    </SectionHeader>
+    <LenderStrip />
+  </Section>
+
+  <CtaBand afterLight={false} />
+</BaseLayout>
+
+<style>
+  .credentials {
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .credentials div {
+    display: grid;
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  dt {
+    font-size: var(--text-sm);
+    color: var(--color-slate);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--weight-semibold);
+    color: var(--color-heading);
+  }
+
+  @media (min-width: 40rem) {
+    .credentials div {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+</style>

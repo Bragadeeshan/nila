@@ -1,0 +1,127 @@
+---
+/**
+ * LenderStrip: logos of the lenders Nila works with (list in src/config/site.ts,
+ * logo files in src/assets/lenders/).
+ * - `limit` shows only the first few (the homepage uses 8) plus a link to the full list.
+ * - A lender whose logo file is missing shows as a tile with its name.
+ * - While the list is empty, labelled placeholder tiles show instead.
+ * Logos keep their own colours (lenders' brand rules don't allow recolouring),
+ * are lazy-loaded, and are sized by shape: every logo gets roughly the same
+ * area, so long wordmarks and compact square marks look equally weighted.
+ */
+import { Image } from 'astro:assets';
+import { lenders } from '../config/site';
+
+interface Props {
+  /** Show at most this many lenders, then a link to the full list. */
+  limit?: number;
+  /** Where the full list lives (used with `limit`). */
+  moreHref?: string;
+}
+
+const { limit, moreHref = '/about/#lenders' } = Astro.props;
+
+const logoFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/lenders/*.{png,jpg,jpeg,webp,avif,svg}', {
+  eager: true,
+});
+const logoExtensions = ['svg', 'png', 'webp', 'avif', 'jpg', 'jpeg'];
+/** Finds a lender's logo by name, whatever its file type ("anz" matches anz.png, anz.webp, ...). */
+const logoFor = (name?: string) => {
+  if (!name) return undefined;
+  const base = name.replace(/\.[a-z]+$/i, '');
+  for (const ext of logoExtensions) {
+    const found = logoFiles[`../assets/lenders/${base}.${ext}`];
+    if (found) return found.default;
+  }
+  return undefined;
+};
+
+/** Display size for a logo: about LOGO_AREA square pixels, within the tile's limits. */
+const LOGO_AREA = 3600;
+const MAX_HEIGHT = 52;
+const MAX_WIDTH = 150;
+const logoSize = (logo: ImageMetadata) => {
+  const ratio = logo.width / logo.height;
+  let height = Math.min(Math.sqrt(LOGO_AREA / ratio), MAX_HEIGHT);
+  if (height * ratio > MAX_WIDTH) height = MAX_WIDTH / ratio;
+  return { width: Math.round(height * ratio), height: Math.round(height) };
+};
+
+const shown = limit ? lenders.slice(0, limit) : lenders;
+const placeholderCount = limit ?? 12;
+const showMore = Boolean(limit) && (lenders.length === 0 || lenders.length > (limit ?? 0));
+---
+
+<ul class="lenders" aria-label="Lenders I work with">
+  {
+    shown.length > 0
+      ? shown.map((lender) => {
+          const logo = logoFor(lender.logo);
+          return (
+            <li class="lender">
+              {logo ? (
+                <Image src={logo} alt={lender.name} {...logoSize(logo)} densities={[1, 2]} loading="lazy" class="lender__logo" />
+              ) : (
+                <span>{lender.name}</span>
+              )}
+            </li>
+          );
+        })
+      : Array.from({ length: placeholderCount }, () => <li class="lender lender--placeholder">[Lender logo]</li>)
+  }
+</ul>
+{
+  showMore && (
+    <p class="lenders__more">
+      <a href={moreHref}>See all the lenders I work with</a>
+    </p>
+  )
+}
+
+<style>
+  .lenders {
+    display: grid;
+    /* 2 across on phones, 4 across from tablet up, so 8 logos make two even rows */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .lender {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 5.25rem;
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-slate);
+    text-align: center;
+  }
+
+  .lender__logo {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .lender--placeholder {
+    border-style: dashed;
+    background: var(--color-bg-alt);
+  }
+
+  @media (min-width: 40rem) {
+    .lenders {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .lenders__more {
+    margin-top: var(--space-5);
+    font-weight: var(--weight-bold);
+  }
+</style>

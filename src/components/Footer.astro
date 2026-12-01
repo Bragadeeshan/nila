@@ -1,0 +1,187 @@
+---
+/**
+ * Footer: light logo, link columns, contact details, social links and the
+ * legal row (FSP number, dispute resolution scheme, compliance pages).
+ * Placeholder contact details show as plain text; real ones become links.
+ * Social links only appear once real URLs are set in src/config/site.ts.
+ */
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import Watermark from './Watermark.astro';
+import logoLight from '../assets/brand/nila-logo-light.png';
+import { isPlaceholder, legalNav, mainNav, site } from '../config/site';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+
+const { phone, email, address } = site.contact;
+const socials = Object.entries(site.social)
+  .filter(([, url]) => !isPlaceholder(url))
+  .map(([key, url]) => ({ label: key.charAt(0).toUpperCase() + key.slice(1), url }));
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-dark has-watermark">
+  <Watermark tone="light" size={560} placement="bottom-right" />
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <Image src={logoLight} alt={site.name} width={190} densities={[1, 2]} loading="lazy" />
+        <p>Personal mortgage advice from Auckland, for Kiwis across New Zealand.</p>
+      </div>
+
+      <nav aria-labelledby="footer-quick-links">
+        <h2 id="footer-quick-links">Quick links</h2>
+        <ul>
+          {mainNav.slice(1).map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          <li><a href="/resources/mortgage-calculator/">Mortgage calculator</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-services">
+        <h2 id="footer-services">Services</h2>
+        <ul>
+          {services.map((s) => <li><a href={`/services/${s.id}/`}>{s.data.title}</a></li>)}
+        </ul>
+      </nav>
+
+      <div>
+        <h2>Get in touch</h2>
+        <ul class="site-footer__contact">
+          <li>
+            <Icon name="phone" size={18} strokeWidth={2} />
+            {isPlaceholder(phone) ? phone : <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>}
+          </li>
+          <li>
+            <Icon name="mail" size={18} strokeWidth={2} />
+            {isPlaceholder(email) ? email : <a href={`mailto:${email}`}>{email}</a>}
+          </li>
+          <li>
+            <Icon name="map-pin" size={18} strokeWidth={2} />
+            {address}
+          </li>
+        </ul>
+        {
+          socials.length > 0 && (
+            <ul class="site-footer__social">
+              {socials.map((s) => (
+                <li>
+                  <a href={s.url} target="_blank" rel="noopener">
+                    {s.label}
+                    <span class="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="site-footer__legal">
+      <div>
+        <p>&copy; {year} {site.name}. FSP {site.compliance.fspNumber}</p>
+        <p>Dispute resolution scheme: {site.compliance.disputeScheme}</p>
+      </div>
+      <nav aria-label="Legal">
+        <ul>
+          {legalNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-8) var(--space-6);
+    border-top: var(--border-width) solid var(--color-slate);
+    background: var(--color-bg-dark);
+    color: var(--color-text-on-dark);
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-7) var(--space-6);
+  }
+
+  .site-footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: 20rem;
+  }
+
+  h2 {
+    margin-bottom: var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: var(--weight-bold);
+    color: var(--color-heading-on-dark);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: var(--space-1);
+    color: var(--color-text-on-dark);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-heading-on-dark);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-on-dark);
+  }
+
+  .site-footer__contact li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .site-footer__contact :global(.icon) {
+    color: var(--color-accent-on-dark);
+  }
+
+  .site-footer__social {
+    flex-direction: row;
+    gap: var(--space-5);
+    margin-top: var(--space-4);
+  }
+
+  .site-footer__social a {
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent-on-dark);
+  }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: var(--border-width) solid var(--color-slate);
+    font-size: var(--text-xs);
+  }
+
+  .site-footer__legal ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+  }
+
+  .site-footer__legal a {
+    text-decoration: underline;
+  }
+</style>

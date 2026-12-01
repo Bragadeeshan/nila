@@ -1,0 +1,93 @@
+---
+/**
+ * Guide template: builds one article page per file in src/content/guides.
+ * Shows when the facts were last checked, and a general-information note,
+ * because lending rules change.
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import ImageSlot from '../../components/ImageSlot.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { generalInfoNote } from '../../config/content';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
+}
+
+const { guide } = Astro.props;
+const { Content } = await render(guide);
+
+const checked = guide.data.checked
+  ? new Date(guide.data.checked).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' })
+  : null;
+
+const related = (await getCollection('guides'))
+  .filter((g) => g.id !== guide.id)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 2);
+---
+
+<BaseLayout title={guide.data.title} description={guide.data.summary}>
+  <PageHeader title={guide.data.title} trail={[{ label: 'Resources', href: '/resources/' }]}>
+    <p>{guide.data.summary}</p>
+    <p class="guide-meta">
+      {guide.data.category}
+      <span aria-hidden="true"> / </span>
+      {checked ? <>Facts last checked <time datetime={guide.data.checked}>{checked}</time></> : 'Not yet published'}
+    </p>
+  </PageHeader>
+
+  <Section labelledby="page-title">
+    <ImageSlot
+      file={`guides/${guide.id}.jpg`}
+      alt={guide.data.photoAlt}
+      suggestion={guide.data.photoIdea}
+      sizes="(min-width: 75rem) 1200px, 100vw"
+      priority
+      class="guide-photo"
+    />
+    <article class="prose">
+      <p class="guide-note">{generalInfoNote}</p>
+      <Content />
+    </article>
+  </Section>
+
+  {
+    related.length > 0 && (
+      <Section tone="mist" labelledby="related-heading">
+        <SectionHeader title="Keep reading" id="related-heading" />
+        <div class="grid grid--wide-cards">
+          {related.map((g) => (
+            <GuideCard title={g.data.title} summary={g.data.summary} category={g.data.category} href={`/resources/${g.id}/`} />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  <CtaBand afterLight={related.length === 0} />
+</BaseLayout>
+
+<style>
+  :global(.guide-photo) {
+    margin-bottom: var(--space-7);
+  }
+
+  .guide-meta {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-slate);
+  }
+
+  .guide-note {
+    padding-left: var(--space-4);
+    border-left: var(--rule-height) solid var(--color-accent);
+    font-size: var(--text-sm);
+    color: var(--color-slate);
+  }
+</style>

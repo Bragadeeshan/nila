@@ -1,0 +1,69 @@
+---
+/**
+ * BaseLayout: the shared <head> and page shell for every page.
+ * Handles title, description, canonical URL, social sharing tags,
+ * font preload, global styles, header and footer.
+ */
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { site } from '../config/site';
+
+interface Props {
+  /** Page title, without the site name (added automatically). Omit on the homepage. */
+  title?: string;
+  /** Meta description: plain language, roughly 140-160 characters. */
+  description?: string;
+  /** Set true for pages that must not appear in search (holding pages, thank-you page). */
+  noindex?: boolean;
+  /** Set false to hide the header and footer (holding page only). */
+  chrome?: boolean;
+}
+
+const { title, description = site.description, noindex = false, chrome = true } = Astro.props;
+
+// Before launch every page is noindex (see site.launched in src/config/site.ts)
+const hideFromSearch = noindex || !site.launched;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {hideFromSearch && <meta name="robots" content="noindex, nofollow" />}
+
+    {/* Social sharing (Open Graph). Share image added in Phase 5. */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_NZ" />
+
+    {/* Preload the main heading font so headings render without a visible swap */}
+    <link
+      rel="preload"
+      href="/fonts/libre-caslon-text-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {chrome && <Header />}
+    <main id="main">
+      <slot />
+    </main>
+    {chrome && <Footer />}
+  </body>
+</html>

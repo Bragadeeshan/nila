@@ -1,0 +1,107 @@
+---
+/** Full FAQ page: every question, grouped by topic. */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import FaqList from '../../components/FaqList.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import { booking, faqTopicLabels, faqTopics } from '../../config/site';
+
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const groups = faqTopics
+  .map((topic) => ({
+    topic,
+    label: faqTopicLabels[topic],
+    items: faqs.filter((f) => f.data.topic === topic).map((f) => f.data),
+  }))
+  .filter((g) => g.items.length > 0);
+---
+
+<BaseLayout
+  title="Common questions"
+  description="Answers to common home loan questions in New Zealand: deposits, borrowing, KiwiSaver, fixed and floating rates, and working with a mortgage adviser."
+>
+  <PageHeader title="Common questions" trail={[{ label: 'Resources', href: '/resources/' }]}>
+    <p>Straight answers to the questions people ask most. If yours isn't here, ask me in a free chat.</p>
+  </PageHeader>
+
+  <Section labelledby="page-title">
+    <div class="faq-page">
+      <nav class="faq-page__topics" aria-label="Topics">
+        <p>Topics</p>
+        <ul>
+          {groups.map((g) => <li><a href={`#${g.topic}`}>{g.label}</a></li>)}
+        </ul>
+        <Button href={booking.href} external={booking.external} size="sm">Book a free chat</Button>
+      </nav>
+
+      <div class="faq-page__groups">
+        {
+          groups.map((g) => (
+            <section aria-labelledby={g.topic} class="faq-group">
+              <h2 id={g.topic}>{g.label}</h2>
+              <FaqList items={g.items} openFirst={false} />
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .faq-page {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .faq-page__topics {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .faq-page__topics p {
+    font-weight: var(--weight-bold);
+    color: var(--color-heading);
+  }
+
+  .faq-page__topics ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .faq-page__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .faq-group h2 {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-xl);
+    scroll-margin-top: var(--space-6);
+  }
+
+  @media (min-width: 60rem) {
+    .faq-page {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .faq-page__topics {
+      position: sticky;
+      top: var(--space-6);
+    }
+  }
+</style>

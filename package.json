@@ -1,0 +1,19 @@
+{
+  "name": "nila-website",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run check:design && astro build",
+    "preview": "astro preview",
+    "check:design": "node scripts/check-design.mjs",
+    "logos:download": "node scripts/download-lender-logos.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
+  }
+}

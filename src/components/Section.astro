@@ -1,0 +1,51 @@
+---
+/**
+ * Section: a full-width page band with consistent vertical spacing.
+ * tone: light (white), mist (alternate light grey) or dark (navy).
+ * Alternate light and mist between sections; dark is reserved for the
+ * call-to-action band and footer (DESIGN.md section 2).
+ */
+interface Props {
+  tone?: 'light' | 'mist' | 'dark';
+  width?: 'default' | 'narrow';
+  /** id of the section's heading, so screen readers can name the section. */
+  labelledby?: string;
+  id?: string;
+  class?: string;
+}
+
+const { tone = 'light', width = 'default', labelledby, id, class: className } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={labelledby}
+  class:list={['section', `section--${tone}`, { 'on-dark': tone === 'dark' }, className]}
+>
+  <div class:list={['container', { 'container--narrow': width === 'narrow' }]}>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: var(--section-y);
+  }
+
+  .section--light {
+    background: var(--color-bg);
+  }
+
+  .section--mist {
+    background: var(--color-bg-alt);
+  }
+
+  .section--dark {
+    background: var(--color-bg-dark);
+    color: var(--color-text-on-dark);
+  }
+
+  .container--narrow {
+    max-width: calc(var(--container-narrow) + 2 * var(--container-pad));
+  }
+</style>

@@ -1,0 +1,137 @@
+---
+/**
+ * AdviserCard: a personal note from the adviser, shown straight after the hero.
+ * Photo, a short first-person introduction, credentials as plain text,
+ * a sign-off, and the "How I'm paid" note linking to the disclosure page.
+ *
+ * Personal details come from src/config/site.ts. Anything in [brackets] is
+ * for the adviser to write in their own words; "How I'm paid" must be
+ * written or reviewed by a compliance professional before launch.
+ */
+import Icon from './Icon.astro';
+import { adviser, site } from '../config/site';
+
+interface Props {
+  /** id for the heading, used by <Section labelledby>. */
+  headingId?: string;
+}
+
+const { headingId = 'adviser-heading' } = Astro.props;
+---
+
+<div class="adviser">
+  <div class="adviser__photo" role="img" aria-label="Adviser photo coming soon">
+    <Icon name="user" size={72} strokeWidth={1.2} />
+    <span>[Adviser photo]</span>
+  </div>
+
+  <div class="adviser__body">
+    <p class="adviser__label">A note from your adviser</p>
+    <h2 id={headingId}>Hi, I'm {adviser.name}.</h2>
+    <p>{adviser.intro}</p>
+    <p>
+      Nila means moon in Tamil. The moon is a steady light that helps you find your way, and that's
+      what I want to be for my clients: someone who explains things clearly, answers honestly, and
+      stays with you until you're home.
+    </p>
+    <p class="adviser__credentials">
+      {adviser.qualification}. Registered on the FSPR ({site.compliance.fspNumber}). I speak {adviser.languages}.
+    </p>
+
+    <p class="adviser__signoff">
+      <span class="adviser__name">{adviser.name}</span>
+      <span>{adviser.role}</span>
+    </p>
+
+    <aside class="adviser__paid" aria-labelledby="how-paid-heading">
+      <h3 id="how-paid-heading">How I'm paid</h3>
+      <p>{adviser.howPaid}</p>
+      <a href="/disclosures/">Read the disclosure information</a>
+    </aside>
+  </div>
+</div>
+
+<style>
+  .adviser {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-7) var(--space-8);
+  }
+
+  .adviser__photo {
+    flex: 1 1 16rem;
+    aspect-ratio: 4 / 5;
+    max-height: min(30rem, 70vh);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    border: var(--border-width) dashed var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-alt);
+    color: var(--color-icon);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .adviser__body {
+    flex: 999 1 26rem;
+    min-width: 0;
+    max-width: 40rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    font-size: var(--text-md);
+  }
+
+  .adviser__label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent-text);
+  }
+
+  h2 {
+    margin-bottom: var(--space-2);
+  }
+
+  .adviser__credentials {
+    font-size: var(--text-sm);
+    color: var(--color-slate);
+  }
+
+  .adviser__signoff {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-2);
+    padding-left: var(--space-4);
+    border-left: var(--rule-height) solid var(--color-accent);
+    font-size: var(--text-sm);
+  }
+
+  .adviser__name {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    color: var(--color-heading);
+  }
+
+  .adviser__paid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-alt);
+    font-size: var(--text-sm);
+  }
+
+  .adviser__paid h3 {
+    font-size: var(--text-base);
+  }
+
+  .adviser__paid a {
+    font-weight: var(--weight-bold);
+  }
+</style>

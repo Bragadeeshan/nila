@@ -1,0 +1,113 @@
+[
+  {
+    "id": "deposit",
+    "question": "How much deposit do I need?",
+    "answer": "Most lenders ask for a 20% deposit, but some will lend with less. First home buyers may also qualify for a Kāinga Ora First Home Loan, which needs only a 5% deposit. I'll talk you through the options that suit your situation.",
+    "order": 1,
+    "featured": true,
+    "checked": "2026-11-23",
+    "topic": "first-homes"
+  },
+  {
+    "id": "borrowing",
+    "question": "How much can I borrow?",
+    "answer": "It depends on your income, living costs and any existing debts. Banks also follow Reserve Bank debt-to-income rules, which limit lending above six times your gross income for a home you'll live in (seven times for investors). I can help you work out a realistic figure.",
+    "order": 2,
+    "featured": true,
+    "checked": "2026-11-23",
+    "topic": "borrowing"
+  },
+  {
+    "id": "kiwisaver",
+    "question": "Can I use my KiwiSaver for my first home?",
+    "answer": "If you've been a KiwiSaver member for at least three years, you may be able to withdraw your savings towards your first home. You must leave $1,000 in your account. I can help you plan the timing.",
+    "order": 3,
+    "featured": true,
+    "checked": "2026-11-23",
+    "topic": "first-homes"
+  },
+  {
+    "id": "first-home-grant",
+    "question": "Is the First Home Grant still available?",
+    "answer": "No. Kāinga Ora stopped taking new applications for the First Home Grant in May 2024. Other support, such as First Home Loans and KiwiSaver withdrawals, is still available.",
+    "order": 4,
+    "featured": true,
+    "checked": "2026-11-23",
+    "topic": "first-homes"
+  },
+  {
+    "id": "fixed-floating",
+    "question": "Should I choose a fixed, floating or split loan?",
+    "answer": "Fixed rates give you certainty for a set term. Floating rates move with the market and are usually more flexible if you want to make extra repayments. Many people split their loan to get some of both. The right mix depends on your goals and plans.",
+    "order": 5,
+    "featured": true,
+    "topic": "rates"
+  },
+  {
+    "id": "cost",
+    "question": "Does it cost me anything to use Nila?",
+    "answer": "[Draft for compliance review: how Nila is paid and any fees or conditions. Full details in our disclosure information.]",
+    "order": 6,
+    "featured": true,
+    "topic": "working-with-nila"
+  },
+  {
+    "id": "pre-approval",
+    "question": "What is pre-approval, and how long does it last?",
+    "answer": "Pre-approval (also called conditional approval) is a lender's agreement, in principle, to lend you up to a set amount, as long as certain conditions are met, such as the property meeting their criteria. It's usually free and generally lasts about three months. It shows you your price range and lets you make offers with confidence. You'll need it before bidding at auction. Your loan still has to be confirmed once you've found a property.",
+    "order": 7,
+    "featured": false,
+    "topic": "borrowing",
+    "checked": "2026-11-24"
+  },
+  {
+    "id": "documents",
+    "question": "What documents will I need?",
+    "answer": "Usually: photo ID, recent payslips (or financial statements if you're self-employed), statements for your everyday and savings accounts from the last few months, your KiwiSaver details, and details of any debts, including credit card limits, car loans, student loan and buy now, pay later. A rough idea of your monthly spending helps too. Each lender has slightly different requirements, and I'll give you a checklist for yours.",
+    "order": 8,
+    "featured": false,
+    "topic": "borrowing"
+  },
+  {
+    "id": "self-employed",
+    "question": "I'm self-employed or have a small deposit. Can you help?",
+    "answer": "Often, yes. If you're self-employed, lenders usually ask for recent financial statements and tax returns prepared by your accountant, and each lender assesses business income differently, so comparing lenders matters. With a small deposit, banks can still lend to some owner-occupiers with less than 20%, and Kāinga Ora First Home Loans need only 5% for eligible buyers. I can't promise approval, but I'll tell you honestly where you stand and what could help.",
+    "order": 9,
+    "featured": false,
+    "topic": "borrowing",
+    "checked": "2026-11-24"
+  },
+  {
+    "id": "fixed-term-ends",
+    "question": "What happens when my fixed term ends?",
+    "answer": "Your lender will usually contact you before your fixed term ends with rates to choose from. If you don't choose, the loan may move onto a floating rate, so check what your lender's process is. The end of a fixed term is a good time to review your whole loan, including whether to split it, change the term, or look at other lenders. Get in touch a few weeks beforehand and we can look at your options.",
+    "order": 10,
+    "featured": false,
+    "topic": "rates"
+  },
+  {
+    "id": "switching",
+    "question": "Can I switch banks? What about break fees and cashback?",
+    "answer": "Yes, you can move your loan to another lender, but check the costs first. If part of your loan is fixed, ending it early can mean a break fee, which is usually higher when rates have fallen since you fixed. If you received a cashback, you may need to repay some or all of it if you leave within the clawback period, often three or four years. There may also be legal costs. Sometimes the best deal is with your current lender, and I'll tell you if it is.",
+    "order": 11,
+    "featured": false,
+    "topic": "rates",
+    "checked": "2026-11-24"
+  },
+  {
+    "id": "timeframe",
+    "question": "How long does the process take?",
+    "answer": "It depends on your situation and the lender. A straightforward pre-approval can come back fairly quickly, while self-employed or more complex applications take longer. Once your offer is accepted, your finance needs to be confirmed by the date agreed in your sale and purchase agreement, so we'll plan around that from the start. The sooner your documents are ready, the smoother it goes.",
+    "order": 12,
+    "featured": false,
+    "topic": "working-with-nila"
+  },
+  {
+    "id": "first-chat",
+    "question": "What happens in the first chat?",
+    "answer": "It's a relaxed, no-obligation conversation about what you're hoping to do. I'll ask about your plans, your income, your savings and deposit, any debts and your rough spending, so I can understand your situation. You'll come away knowing what's realistic, what the next steps are and what documents to gather. There's no pressure to go any further.",
+    "order": 13,
+    "featured": false,
+    "topic": "working-with-nila"
+  }
+]

@@ -1,0 +1,65 @@
+---
+/**
+ * LegalPage: shared layout for Disclosures, Privacy and Complaints.
+ * Plain article layout with a clear "draft" banner. While `draft` is true
+ * the banner shows, so unreviewed wording can never look final.
+ * Content MUST be written or reviewed by a compliance professional.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaBand from './CtaBand.astro';
+import PageHeader from './PageHeader.astro';
+import Section from './Section.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  intro: string;
+  /** Leave true until a compliance professional has approved the wording. */
+  draft?: boolean;
+  /** Date of the last review (YYYY-MM-DD), shown once approved. */
+  reviewed?: string;
+}
+
+const { title, description, intro, draft = true, reviewed } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <PageHeader title={title}>
+    <p>{intro}</p>
+    {reviewed && !draft && <p class="legal-reviewed">Last reviewed {reviewed}</p>}
+  </PageHeader>
+
+  <Section labelledby="page-title">
+    {
+      draft && (
+        <p class="legal-draft" role="note">
+          <strong>Draft, awaiting compliance review.</strong> The headings below show what this page needs to
+          cover. The wording must be written or reviewed by a compliance professional before launch.
+        </p>
+      )
+    }
+    <article class="prose">
+      <slot />
+    </article>
+  </Section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .legal-draft {
+    max-width: 44rem;
+    margin-bottom: var(--space-7);
+    padding: var(--space-4) var(--space-5);
+    border-left: 4px solid var(--color-gold-deep);
+    background: var(--color-bg-warm);
+    font-size: var(--text-sm);
+    color: var(--color-heading);
+  }
+
+  .legal-reviewed {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-slate);
+  }
+</style>

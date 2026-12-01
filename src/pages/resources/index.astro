@@ -1,0 +1,91 @@
+---
+/** Resources hub: the mortgage calculator, guides, and a route to the full FAQ. */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+const faqCount = (await getCollection('faqs')).length;
+---
+
+<BaseLayout
+  title="Resources"
+  description="Plain-language guides on home loans in New Zealand: fixed and floating rates, KiwiSaver for your first home, and deposit and lending rules."
+>
+  <PageHeader title="Resources">
+    <p>Plain-language guides to help you understand home loans before we talk. General information only, not personal advice.</p>
+  </PageHeader>
+
+  <Section labelledby="calc-heading">
+    <div class="tool">
+      <div>
+        <h2 id="calc-heading">Mortgage calculator</h2>
+        <p>Estimate your weekly, fortnightly or monthly repayments, see what your deposit means, and check your borrowing against your income.</p>
+      </div>
+      <Button href="/resources/mortgage-calculator/" arrow>Open the calculator</Button>
+    </div>
+  </Section>
+
+  <Section tone="mist" labelledby="guides-heading">
+    <SectionHeader title="Guides and articles" id="guides-heading" />
+    <div class="grid grid--wide-cards">
+      {
+        guides.map((g) => (
+          <GuideCard title={g.data.title} summary={g.data.summary} category={g.data.category} href={`/resources/${g.id}/`} />
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section labelledby="faq-link-heading">
+    <div class="faq-link">
+      <div>
+        <h2 id="faq-link-heading">Common questions</h2>
+        <p>{faqCount} answers to the questions people ask most, from deposits to refixing.</p>
+      </div>
+      <a href="/resources/faq/" class="faq-link__cta">Read the questions</a>
+    </div>
+  </Section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .tool {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5) var(--space-7);
+    padding: var(--space-6);
+    border-top: 3px solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-warm);
+  }
+
+  .tool p {
+    max-width: 40rem;
+    margin-top: var(--space-2);
+  }
+
+  .faq-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-7);
+  }
+
+  .faq-link p {
+    margin-top: var(--space-2);
+  }
+
+  .faq-link__cta {
+    font-weight: var(--weight-bold);
+  }
+</style>

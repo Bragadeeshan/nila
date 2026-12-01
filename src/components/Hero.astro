@@ -1,0 +1,165 @@
+---
+/**
+ * Hero: the homepage's first screen.
+ * Text on the left, the dusk house photo in a curved frame with a gold edge on
+ * the right (echoing the crescent moon in the logo). On phones the photo sits
+ * below the text with the curve along its top.
+ *
+ * The photo is very wide (about 2.6:1), so on desktop it gets a little more
+ * room than the text (55/45) and the section is kept fairly short. From 1280px
+ * the crop is framed on the glass gable, front door and crescent moon; on
+ * smaller laptops the frame is nearly square, so it keeps the gable and door.
+ * Wider screens show more of the photo.
+ *
+ * The photo is the page's largest element, so it loads eagerly with high
+ * priority, in AVIF/WebP at several widths; the browser picks the smallest
+ * one that looks sharp on the device.
+ */
+import { Picture } from 'astro:assets';
+import Button from './Button.astro';
+import Watermark from './Watermark.astro';
+import heroHouse from '../assets/images/hero-house-dusk.jpg';
+import { booking, site } from '../config/site';
+---
+
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="hero__text has-watermark">
+    <Watermark size={520} placement="bottom-left" />
+    <p class="hero__eyebrow"><span aria-hidden="true"></span>Mortgage advice, Auckland</p>
+    <h1 id="hero-heading">{site.tagline}</h1>
+    <p class="hero__lead">
+      Buying, building or refinancing, I'll help you understand your options and find a home loan
+      that fits your life. Plain language, no pressure.
+    </p>
+    <div class="hero__actions">
+      <Button href={booking.href} external={booking.external} arrow>Book a free chat</Button>
+      <Button href="/services/" variant="outline">How I can help</Button>
+    </div>
+    <p class="hero__note">Your first chat is free, with no obligation. <a href="/about/">Meet your adviser</a></p>
+  </div>
+
+  <div class="hero__media">
+    <Picture
+      src={heroHouse}
+      formats={['avif', 'webp']}
+      widths={[480, 720, 960, 1280, 1672, 2400]}
+      sizes="(min-width: 60rem) 55vw, 100vw"
+      alt="A modern single-storey home at dusk, its windows glowing, with a lit garden path and a crescent moon in the sky"
+      loading="eager"
+      fetchpriority="high"
+      class="hero__photo"
+    />
+  </div>
+</section>
+
+<style>
+  /* ---------- Phone layout first ---------- */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* the watermark is clipped by the hero's edges, not the text block's */
+    background: var(--color-bg-alt);
+  }
+
+  .hero__text {
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-7) var(--container-pad);
+  }
+
+  .hero__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .hero__eyebrow span {
+    width: 2.5rem;
+    height: var(--rule-height);
+    background: var(--color-accent);
+  }
+
+  .hero__lead {
+    max-width: 30rem;
+    font-size: var(--text-md);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    padding-top: var(--space-2);
+  }
+
+  .hero__note {
+    font-size: var(--text-sm);
+    color: var(--color-slate);
+  }
+
+  .hero__media :global(picture) {
+    display: block;
+    height: 100%;
+  }
+
+  .hero__media :global(.hero__photo) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    /* Shifted right so the house and the crescent moon both stay in view */
+    object-position: 80% center;
+    border-top: 5px solid var(--color-accent);
+    border-radius: 50% 50% 0 0 / 2.5rem 2.5rem 0 0;
+  }
+
+  /* ---------- Desktop: side by side, curved left edge ---------- */
+  @media (min-width: 60rem) {
+    .hero {
+      flex-direction: row;
+      align-items: stretch;
+      min-height: 32rem;
+    }
+
+    .hero__text {
+      flex: 0 0 45%;
+      justify-content: center;
+      padding: var(--space-7) var(--space-6) var(--space-7)
+        max(var(--container-pad), calc((100vw - var(--container-max)) / 2));
+    }
+
+    /* The text sets the hero's height; the photo fills and crops to it */
+    .hero__media {
+      position: relative;
+      flex: 1 1 55%;
+    }
+
+    .hero__media :global(picture) {
+      position: absolute;
+      inset: 0;
+    }
+
+    .hero__media :global(.hero__photo) {
+      height: 100%;
+      aspect-ratio: auto;
+      /* Smaller laptops: a near-square frame, so keep the glass gable and front door */
+      object-position: 55% center;
+      border-top: 0;
+      border-left: 5px solid var(--color-accent);
+      border-radius: 50% 0 0 50% / 50% 0 0 50%;
+    }
+  }
+
+  /* ---------- Larger screens: room for the gable, door and moon ---------- */
+  @media (min-width: 80rem) {
+    .hero__media :global(.hero__photo) {
+      object-position: 76% center;
+    }
+  }
+</style>

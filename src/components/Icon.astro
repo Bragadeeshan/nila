@@ -1,0 +1,47 @@
+---
+/**
+ * Icon: renders one icon from src/config/icons.ts as inline SVG.
+ * Colour comes from the surrounding text colour (currentColor).
+ * Decorative by default (hidden from screen readers). Pass `label`
+ * only when the icon carries meaning on its own.
+ */
+import { filledIcons, icons, type IconName } from '../config/icons';
+
+interface Props {
+  name: IconName;
+  /** Rendered size in pixels. */
+  size?: number;
+  /** Line thickness on the 32px grid. */
+  strokeWidth?: number;
+  /** Accessible name, only for icons that are not purely decorative. */
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 24, strokeWidth = 1.6, label, class: className } = Astro.props;
+const isFilled = name in filledIcons;
+const markup = isFilled
+  ? filledIcons[name as keyof typeof filledIcons]
+  : icons[name as keyof typeof icons];
+---
+
+<svg
+  class:list={['icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  fill={isFilled ? 'currentColor' : 'none'}
+  stroke={isFilled ? 'none' : 'currentColor'}
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  focusable="false"
+  {...label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }}
+  set:html={markup}
+/>
+
+<style>
+  .icon {
+    flex-shrink: 0;
+  }
+</style>

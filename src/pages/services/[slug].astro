@@ -1,0 +1,152 @@
+---
+/**
+ * Service page template: builds one page per file in src/content/services.
+ * Body copy comes from the Markdown file; related questions and the related
+ * guide are chosen in its frontmatter (faqTopics, guide).
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import FaqList from '../../components/FaqList.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import ImageSlot from '../../components/ImageSlot.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import ServiceList from '../../components/ServiceList.astro';
+import { booking, isPlaceholder, site } from '../../config/site';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}
+
+const { service } = Astro.props;
+const { Content } = await render(service);
+
+const faqs = (await getCollection('faqs'))
+  .filter((f) => service.data.faqTopics.includes(f.data.topic))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 5)
+  .map((f) => f.data);
+
+const guide = service.data.guide ? await getEntry('guides', service.data.guide) : undefined;
+
+const otherServices = (await getCollection('services'))
+  .filter((s) => s.id !== service.id)
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((s) => ({ title: s.data.title, summary: s.data.summary, href: `/services/${s.id}/` }));
+
+const phone = site.contact.phone;
+---
+
+<BaseLayout title={service.data.title} description={`${service.data.summary} Personal mortgage advice from Nila Financial Services, Auckland.`}>
+  <PageHeader title={service.data.title} trail={[{ label: 'Services', href: '/services/' }]}>
+    <p>{service.data.summary}</p>
+  </PageHeader>
+
+  <Section labelledby="page-title">
+    <ImageSlot
+      file={`services/${service.id}.jpg`}
+      alt={service.data.photoAlt}
+      suggestion={service.data.photoIdea}
+      sizes="(min-width: 75rem) 1200px, 100vw"
+      priority
+      class="service-photo"
+    />
+    <div class="service-layout">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside class="service-aside" aria-labelledby="aside-heading">
+        <h2 id="aside-heading">Talk it through</h2>
+        <p>Every situation is different. A free chat is the quickest way to find out what's possible for you.</p>
+        <Button href={booking.href} external={booking.external} icon="calendar">Book a free chat</Button>
+        <p class="service-aside__phone">
+          Or call {isPlaceholder(phone) ? phone : <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>}
+        </p>
+        <p><a href="/resources/mortgage-calculator/">Try the mortgage calculator</a></p>
+      </aside>
+    </div>
+  </Section>
+
+  {
+    faqs.length > 0 && (
+      <Section tone="mist" labelledby="related-faq-heading">
+        <div class="split">
+          <SectionHeader title="Common questions" id="related-faq-heading">
+            <p><a href="/resources/faq/">See all questions</a></p>
+          </SectionHeader>
+          <FaqList items={faqs} openFirst={false} />
+        </div>
+      </Section>
+    )
+  }
+
+  {
+    guide && (
+      <Section labelledby="related-guide-heading">
+        <SectionHeader title="Helpful reading" id="related-guide-heading" />
+        <div class="grid grid--wide-cards">
+          <GuideCard
+            title={guide.data.title}
+            summary={guide.data.summary}
+            category={guide.data.category}
+            href={`/resources/${guide.id}/`}
+          />
+        </div>
+      </Section>
+    )
+  }
+
+  <Section tone={guide ? 'mist' : 'light'} labelledby="other-services-heading">
+    <SectionHeader title="Other ways I can help" id="other-services-heading" />
+    <ServiceList items={otherServices} />
+  </Section>
+
+  <CtaBand afterLight={!guide} />
+</BaseLayout>
+
+<style>
+  :global(.service-photo) {
+    margin-bottom: var(--space-8);
+  }
+
+  .service-layout {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .service-aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border-top: 3px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-warm);
+  }
+
+  .service-aside h2 {
+    font-size: var(--text-lg);
+  }
+
+  .service-aside p {
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 60rem) {
+    .service-layout {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+    }
+
+    .service-aside {
+      position: sticky;
+      top: var(--space-6);
+    }
+  }
+</style>

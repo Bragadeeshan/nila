@@ -1,0 +1,72 @@
+---
+/**
+ * FaqList: accordion of questions and answers using native <details>/<summary>.
+ * No JavaScript: works with keyboard and screen readers out of the box.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  items: { question: string; answer: string }[];
+  /** Open the first question by default. */
+  openFirst?: boolean;
+}
+
+const { items, openFirst = true } = Astro.props;
+---
+
+<div class="faq">
+  {
+    items.map((item, i) => (
+      <details open={openFirst && i === 0}>
+        <summary>
+          <span>{item.question}</span>
+          <Icon name="plus" size={22} strokeWidth={2.2} class="faq__icon" />
+        </summary>
+        <p>{item.answer}</p>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  details {
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    min-height: var(--tap-target);
+    padding: var(--space-5) var(--space-1);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    color: var(--color-heading);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary :global(.faq__icon) {
+    color: var(--color-accent-text);
+    transition: transform var(--duration) var(--easing);
+  }
+
+  details[open] summary :global(.faq__icon) {
+    transform: rotate(45deg);
+  }
+
+  p {
+    padding: 0 var(--space-1) var(--space-5);
+    max-width: 70ch;
+  }
+</style>

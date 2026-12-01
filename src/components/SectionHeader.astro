@@ -1,0 +1,75 @@
+---
+/**
+ * SectionHeader: heading block for a section.
+ * Default is left-aligned, sentence-case heading with no decoration.
+ * The small eyebrow label and the gold rule are opt-in and used sparingly,
+ * so they still mean something when they appear (DESIGN.md section 6).
+ * Optional intro text goes in the default slot.
+ */
+interface Props {
+  title: string;
+  /** id for the heading, used by <Section labelledby>. */
+  id?: string;
+  eyebrow?: string;
+  /** h1 only for a page's main heading; everything else is h2. */
+  level?: 'h1' | 'h2';
+  align?: 'start' | 'center';
+  /** Show the short gold rule under the heading. */
+  rule?: boolean;
+}
+
+const { title, id, eyebrow, level = 'h2', align = 'start', rule = false } = Astro.props;
+const Heading = level;
+---
+
+<header class:list={['section-header', `section-header--${align}`]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Heading id={id}>{title}</Heading>
+  {rule && <span class="rule" aria-hidden="true"></span>}
+  {Astro.slots.has('default') && <div class="intro"><slot /></div>}
+</header>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-7);
+  }
+
+  .section-header--center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .section-header--start {
+    align-items: flex-start;
+  }
+
+  h1,
+  h2 {
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+
+  .eyebrow {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-eyebrow);
+    line-height: var(--leading-snug);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .rule {
+    width: var(--rule-width);
+    height: var(--rule-height);
+    margin-top: var(--space-1);
+    background: var(--color-accent);
+  }
+
+  .intro {
+    max-width: 60ch;
+    font-size: var(--text-md);
+  }
+</style>

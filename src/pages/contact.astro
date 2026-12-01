@@ -1,0 +1,250 @@
+---
+/**
+ * Contact page with the enquiry form.
+ *
+ * The form uses Netlify Forms: Netlify detects it in the built HTML and
+ * stores submissions. No JavaScript is needed. Spam is filtered by Netlify
+ * plus a hidden "honeypot" field that people never see or fill in.
+ * Email notifications are set in the Netlify dashboard (Forms > Form
+ * notifications), so no email address is stored in the code.
+ * The form only sends once the site is deployed on Netlify.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import { booking, isPlaceholder, site } from '../config/site';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const { phone, email, address } = site.contact;
+---
+
+<BaseLayout
+  title="Contact"
+  description="Get in touch with Nila Financial Services. Book a free, no-obligation chat about your home loan, or send a message."
+>
+  <PageHeader title="Get in touch">
+    <p>Tell me a little about what you're planning and I'll get back to you. Prefer to talk? Book a free chat or give me a call.</p>
+  </PageHeader>
+
+  <Section labelledby="page-title">
+    <div class="contact">
+      <form
+        name="contact"
+        method="POST"
+        action="/contact/thanks/"
+        data-netlify="true"
+        netlify-honeypot="company"
+        class="form"
+      >
+        <input type="hidden" name="form-name" value="contact" />
+
+        <p class="visually-hidden" aria-hidden="true">
+          <label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label>
+        </p>
+
+        <div class="form__row">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="phone">Phone <span class="field__optional">(optional)</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="topic">What would you like help with?</label>
+          <select id="topic" name="topic">
+            <option value="Not sure yet">Not sure yet</option>
+            {services.map((s) => <option value={s.data.title}>{s.data.title}</option>)}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="6" required></textarea>
+        </div>
+
+        <div class="field field--check">
+          <input id="consent" name="consent" type="checkbox" value="yes" required />
+          <label for="consent">
+            I agree to Nila Financial Services using my details to respond to this enquiry, as set out in the
+            <a href="/privacy/">privacy policy</a>.
+          </label>
+        </div>
+
+        <button type="submit" class="form__submit">Send message</button>
+      </form>
+
+      <aside class="contact__details" aria-labelledby="details-heading">
+        <h2 id="details-heading">Other ways to reach me</h2>
+        <ul>
+          <li>
+            <Icon name="phone" size={20} strokeWidth={1.8} />
+            {isPlaceholder(phone) ? phone : <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>}
+          </li>
+          <li>
+            <Icon name="mail" size={20} strokeWidth={1.8} />
+            {isPlaceholder(email) ? email : <a href={`mailto:${email}`}>{email}</a>}
+          </li>
+          <li>
+            <Icon name="map-pin" size={20} strokeWidth={1.8} />
+            {address}
+          </li>
+        </ul>
+        <div class="placeholder" data-label="Adviser to confirm">Usual reply time, e.g. within one working day.</div>
+        <Button href={booking.href} external={booking.external} icon="calendar">Book a free chat</Button>
+      </aside>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-width: 40rem;
+  }
+
+  .form__row {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  label {
+    font-weight: var(--weight-semibold);
+    color: var(--color-heading);
+  }
+
+  .field__optional {
+    font-weight: var(--weight-regular);
+    color: var(--color-slate);
+  }
+
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    width: 100%;
+    min-height: var(--tap-target);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-slate);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  .field--check {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .field--check input {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: var(--space-1);
+    accent-color: var(--color-navy);
+  }
+
+  .field--check label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+    color: var(--color-text);
+  }
+
+  .form__submit {
+    align-self: flex-start;
+    min-height: var(--tap-target);
+    padding: var(--space-3) var(--space-6);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-navy);
+    color: var(--color-white);
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+    transition: background-color var(--duration) var(--easing);
+  }
+
+  .form__submit:hover {
+    background: var(--color-slate);
+  }
+
+  .contact__details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    border-top: 3px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-warm);
+  }
+
+  .contact__details h2 {
+    font-size: var(--text-lg);
+  }
+
+  .contact__details ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact__details li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .contact__details :global(.icon) {
+    color: var(--color-icon);
+  }
+
+  @media (min-width: 40rem) {
+    .form__row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .contact {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+    }
+  }
+</style>

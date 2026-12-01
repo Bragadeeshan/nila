@@ -1,0 +1,118 @@
+---
+/**
+ * ImageSlot: a space for a photo.
+ * Shows the photo (AVIF/WebP, responsive sizes) once a file with
+ * the expected name exists in src/assets/images/. Until then it shows a
+ * labelled placeholder describing the photo to take and the file name to use.
+ * Placeholders download nothing, so empty slots cost no page weight.
+ * Photos lazy-load, except with `priority` (a photo in the first screen of the
+ * page), which loads straight away so the page appears faster.
+ */
+import { Picture } from 'astro:assets';
+import { photo } from '../config/photos';
+
+interface Props {
+  /** Path inside src/assets/images/, e.g. "services/refinancing.jpg". */
+  file: string;
+  /** Alt text describing the real photo, for screen readers and search. */
+  alt: string;
+  /** What the photo should show (only displayed while it is missing). */
+  suggestion: string;
+  shape?: 'wide' | 'landscape' | 'portrait';
+  /** How wide the slot is on screen, for choosing the right file size. */
+  sizes?: string;
+  /** True when the photo is in the first screen of the page. */
+  priority?: boolean;
+  class?: string;
+}
+
+const {
+  file,
+  alt,
+  suggestion,
+  shape = 'wide',
+  sizes = '(min-width: 60rem) 60vw, 100vw',
+  priority = false,
+  class: className,
+} = Astro.props;
+const image = photo(file);
+---
+
+{
+  image ? (
+    <Picture
+      src={image}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={[480, 800, 1200]}
+      sizes={sizes}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      class:list={['image-slot', `image-slot--${shape}`, className]}
+    />
+  ) : (
+    <div class:list={['image-slot', 'image-slot--empty', `image-slot--${shape}`, className]} role="img" aria-label={`Photo coming soon: ${alt}`}>
+      <span class="image-slot__label">Photo to add</span>
+      <span class="image-slot__suggestion">{suggestion}</span>
+      <code class="image-slot__file">src/assets/images/{file}</code>
+    </div>
+  )
+}
+
+<style>
+  .image-slot {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+  }
+
+  .image-slot--wide {
+    aspect-ratio: 16 / 7;
+  }
+
+  .image-slot--landscape {
+    aspect-ratio: 3 / 2;
+  }
+
+  .image-slot--portrait {
+    aspect-ratio: 4 / 5;
+  }
+
+  .image-slot--empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: var(--border-width) dashed var(--color-slate);
+    background: var(--color-bg-alt);
+    text-align: center;
+  }
+
+  .image-slot__label {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .image-slot__suggestion {
+    max-width: 32rem;
+    font-size: var(--text-sm);
+    color: var(--color-slate);
+  }
+
+  .image-slot__file {
+    font-size: var(--text-xs);
+    color: var(--color-slate);
+  }
+
+  @media (max-width: 40rem) {
+    .image-slot--wide {
+      aspect-ratio: 3 / 2;
+    }
+  }
+</style>
