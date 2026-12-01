@@ -96,7 +96,7 @@ The site should feel like it was made for one adviser, not assembled from a temp
 | GuideCard | Text only: top rule, category, serif title, summary, "Read the guide" |
 | LenderStrip | White logo tiles; logos in full colour (lenders' brand rules don't allow recolouring), each sized by shape so they carry equal visual weight (about 3,600 px² of logo, max 52 px tall, 150 px wide). 2 across on phones, 4 from tablet. Homepage shows the first 8 plus "See all the lenders I work with" (About page, `#lenders`). Logo files trimmed of empty space. Missing logo = name tile. List in `lenders` in site.ts |
 | CtaBand | Centred cream card on white, thin gold top edge, navy moon mark, "Book a free chat" + "Call" buttons |
-| Header | Logo, nav, gold booking button; phone menu behind a button (tiny inline script) |
+| Header | Logo, nav, gold booking button. Phones and small tablets (below 60rem): pinned to the top while scrolling, slimmer logo (2.5rem), menu behind a button; an open menu scrolls inside itself if taller than the screen, and closes when a link is tapped. Desktop: one row, scrolls away normally. Jump links are offset (scroll-padding-top) so headings land below the pinned bar |
 | PageHeader | Inner pages: breadcrumb, the page's one H1, short intro, mist background, no photo |
 | LegalPage | Disclosures, Privacy, Complaints: article layout with a "Draft, awaiting compliance review" banner until approved |
 | Prose (`.prose`) | Long-form text column (44rem) for guides, service pages and legal pages |

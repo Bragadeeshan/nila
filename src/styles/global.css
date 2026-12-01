@@ -41,6 +41,14 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Jump links land below the pinned phone header, not under it */
+  scroll-padding-top: 5rem;
+}
+
+@media (min-width: 60rem) {
+  html {
+    scroll-padding-top: var(--space-4);
+  }
 }
 
 body {

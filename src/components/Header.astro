@@ -69,7 +69,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 </header>
 
 <script is:inline>
-  // Mobile menu: toggle open/closed, close with Escape, reset when widening to desktop.
+  // Mobile menu: toggle open/closed, close with Escape or a link tap, reset when widening to desktop.
   (() => {
     const header = document.querySelector('[data-site-header]');
     const toggle = header && header.querySelector('[data-menu-toggle]');
@@ -82,6 +82,9 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     };
 
     toggle.addEventListener('click', () => setOpen(!header.hasAttribute('data-open')));
+
+    // Tapping a menu link closes the menu (matters for links to a spot on the same page).
+    header.querySelectorAll('.site-nav a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && header.hasAttribute('data-open')) {
@@ -97,7 +100,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 </script>
 
 <style>
+  /* Phones and small tablets: the bar stays pinned to the top while scrolling */
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     border-bottom: var(--border-width) solid var(--color-border);
     background: var(--color-bg);
   }
@@ -115,8 +122,9 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     display: block;
   }
 
+  /* Slightly smaller logo on phones so the pinned bar takes less of the screen */
   .site-header__logo img {
-    height: 3rem;
+    height: 2.5rem;
     width: auto;
   }
 
@@ -156,8 +164,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     padding-block: var(--space-3) var(--space-4);
   }
 
+  /* An open menu taller than the screen scrolls inside itself */
   .site-header[data-open] .site-nav {
     display: flex;
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
   }
 
   .site-nav__list {
@@ -190,6 +201,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 
   /* ---------- Desktop: one row, no menu button ---------- */
   @media (min-width: 60rem) {
+    /* Desktop: the header scrolls away normally */
+    .site-header {
+      position: static;
+    }
+
     .site-header__bar {
       flex-wrap: nowrap;
       padding-block: var(--space-4);
@@ -206,6 +222,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     .site-nav,
     .site-header[data-open] .site-nav {
       display: flex;
+      max-height: none;
+      overflow: visible;
       flex-basis: auto;
       flex-direction: row;
       align-items: center;
